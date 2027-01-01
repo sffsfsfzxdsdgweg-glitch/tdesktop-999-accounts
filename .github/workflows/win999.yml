@@ -162,7 +162,7 @@ jobs:
       matrix:
         arch: [x64]
         generator: [""]
-        mp: [2]
+        mp: [1]
 
     env:
       UPLOAD_ARTIFACT: "true"

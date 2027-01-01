@@ -135,8 +135,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ env.LibrariesPath }}
-          key: ${{ runner.OS }}-x64-libs-${{ matrix.cfg }}-${{ env.CACHE_KEY }}
-          restore-keys: ${{ runner.OS }}-x64-libs-${{ matrix.cfg == 'Release' && format('{0}-', matrix.cfg) || '' }}-
+          key: ${{ runner.OS }}-x64-libs-${{ matrix.cfg == 'Release' && 'Release-' || '' }}${{ env.CACHE_KEY }}
+          restore-keys: ${{ runner.OS }}-x64-libs-${{ matrix.cfg == 'Release' && 'Release-' || '' }}
 
       - name: Libraries.
         run: |
@@ -268,8 +268,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ env.LibrariesPath }}
-          key: ${{ runner.OS }}-x64-libs-${{ matrix.cfg }}-${{ env.CACHE_KEY }}
-          restore-keys: ${{ runner.OS }}-x64-libs-${{ matrix.cfg == 'Release' && format('{0}-', matrix.cfg) || '' }}-
+          key: ${{ runner.OS }}-x64-libs-${{ matrix.cfg == 'Release' && 'Release-' || '' }}${{ env.CACHE_KEY }}
+          restore-keys: ${{ runner.OS }}-x64-libs-${{ matrix.cfg == 'Release' && 'Release-' || '' }}
 
       - name: Libraries.
         run: |

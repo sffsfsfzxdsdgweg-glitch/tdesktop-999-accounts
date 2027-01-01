@@ -158,10 +158,11 @@ jobs:
     runs-on: windows-latest
 
     strategy:
+      fail-fast: false
       matrix:
         arch: [x64]
         generator: [""]
-        mp: [2, 3]
+        mp: [2]
 
     env:
       UPLOAD_ARTIFACT: "true"

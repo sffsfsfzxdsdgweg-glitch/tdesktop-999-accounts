@@ -168,7 +168,6 @@ jobs:
         arch: [x64]
         generator: [""]
         mp: [1]
-        upd: [keep, noauto]
         cfg: [Debug, Release]
 
     env:
@@ -319,19 +318,6 @@ jobs:
 
           echo "ARTIFACT_NAME=${ARTIFACT_NAME} ${{ matrix.cfg }} MP${{ matrix.mp }}" >> $GITHUB_ENV
 
-          case "${{ matrix.upd }}" in
-            noauto)
-              UPD="-D DESKTOP_APP_DISABLE_AUTOUPDATE=ON -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON"
-              ARTIFACT_NAME="${ARTIFACT_NAME} NoAutoUpdate"
-              echo "Auto-update: DISABLED"
-              ;;
-            *)
-              UPD="-D DESKTOP_APP_DISABLE_AUTOUPDATE=OFF -D DESKTOP_APP_DISABLE_CRASH_REPORTS=OFF"
-              echo "Auto-update: enabled"
-              ;;
-          esac
-          echo "TDESKTOP_BUILD_UPD=$UPD" >> $GITHUB_ENV
-
       - name: Free up some disk space.
         shell: bash
         run: bash "$TBUILD/$REPO_NAME/Telegram/build/libraries_prune.sh" "$LibrariesPath" tdesktop_rust/out -name '*.lib' -o -name '*.a' -o -name '*.exe' -o -name '*.h' -o -name '*.hpp' -o -name '*.inc' -o -name '*.cmake' -o -name '*.pc' -o -path '*/include/*' -o -path '*/objects-*' -o -path '*/cache_keys/*' -o -path '*/patches/*' -o -path '*/nv-codec-headers/*' -o -path '*/src/wallet_engine/*'
@@ -357,7 +343,8 @@ jobs:
           -D "CMAKE_CONFIGURATION_TYPES=Debug;Release" ^
           -D CMAKE_COMPILE_WARNING_AS_ERROR=ON ^
           -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= ^
-          %TDESKTOP_BUILD_UPD% ^
+          -D DESKTOP_APP_DISABLE_AUTOUPDATE=OFF ^
+          -D DESKTOP_APP_DISABLE_CRASH_REPORTS=OFF ^
           %TDESKTOP_BUILD_DEFINE%
 
           cmake --build ..\out --config ${{ matrix.cfg }} --parallel ${{ matrix.mp }} -- /p:CL_MPCount=${{ matrix.mp }}

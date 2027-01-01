@@ -222,3 +222,12 @@ jobs:
           name: ${{ env.ARTIFACT_NAME }}
           path: artifact\
           retention-days: 7
+
+      - name: Remove temporary git credentials.
+        if: always()
+        shell: bash
+        run: |
+          if [ -n "$GIT_CONFIG_GLOBAL" ] && [ -f "$GIT_CONFIG_GLOBAL" ]; then
+            git config --file "$GIT_CONFIG_GLOBAL" --unset-all http.https://github.com/.extraheader || true
+            rm -f "$GIT_CONFIG_GLOBAL"
+          fi

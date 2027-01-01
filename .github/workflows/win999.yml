@@ -215,6 +215,11 @@ jobs:
           submodules: recursive
           path: ${{ env.TBUILD }}\${{ env.REPO_NAME }}
 
+      - name: Normalize source timestamps (enable obj-cache reuse).
+        shell: bash
+        run: |
+          find "$TBUILD/$REPO_NAME" -name .git -prune -o -type f -print0 | xargs -0 -r touch -c -d "2020-01-01 00:00:00" || true
+
       - name: First set up.
         shell: bash
         run: |

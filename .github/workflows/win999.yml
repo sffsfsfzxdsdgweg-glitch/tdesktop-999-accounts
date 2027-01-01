@@ -161,6 +161,7 @@ jobs:
       matrix:
         arch: [x64]
         generator: [""]
+        mp: [2, 3]
 
     env:
       UPLOAD_ARTIFACT: "true"
@@ -299,11 +300,11 @@ jobs:
           fi
           echo "TDESKTOP_BUILD_DEFINE=$DEFINE" >> $GITHUB_ENV
 
-          echo "ARTIFACT_NAME=$ARTIFACT_NAME" >> $GITHUB_ENV
-
           echo "Use the open credentials."
           API="-D TDESKTOP_API_ID=611335 -D TDESKTOP_API_HASH=d524b414d21f4d37f08684c1df41ac9c"
           echo "TDESKTOP_BUILD_API=$API" >> $GITHUB_ENV
+
+          echo "ARTIFACT_NAME=${ARTIFACT_NAME} MP${{ matrix.mp }}" >> $GITHUB_ENV
 
       - name: Free up some disk space.
         shell: bash
@@ -325,7 +326,7 @@ jobs:
           -D DESKTOP_APP_DISABLE_CRASH_REPORTS=OFF ^
           %TDESKTOP_BUILD_DEFINE%
 
-          cmake --build ..\out --config Debug --parallel 2 -- /p:CL_MPCount=2
+          cmake --build ..\out --config Debug --parallel ${{ matrix.mp }} -- /p:CL_MPCount=${{ matrix.mp }}
 
       - name: Move artifact.
         if: (env.UPLOAD_ARTIFACT == 'true') || (github.ref == 'refs/heads/nightly')

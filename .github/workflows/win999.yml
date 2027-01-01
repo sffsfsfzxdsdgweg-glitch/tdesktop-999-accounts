@@ -38,6 +38,11 @@ jobs:
     name: Windows libraries (cache)
     runs-on: windows-latest
 
+    strategy:
+      fail-fast: false
+      matrix:
+        cfg: [Debug, Release]
+
     env:
       ONLY_CACHE: "true"
 
@@ -65,7 +70,7 @@ jobs:
           mkdir %userprofile%\TBuild\Libraries
           mklink /d %GITHUB_WORKSPACE%\TBuild %userprofile%\TBuild
           echo TBUILD=%GITHUB_WORKSPACE%\TBuild>>%GITHUB_ENV%
-          echo LibrariesPath=%GITHUB_WORKSPACE%\TBuild\Libraries\win64>>%GITHUB_ENV%
+          echo LibrariesPath=%GITHUB_WORKSPACE%\TBuild\Libraries\win64${{ matrix.cfg == 'Release' && '-rel' || '' }}>>%GITHUB_ENV%
 
       - name: Get repository name.
         shell: bash
@@ -130,14 +135,14 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ env.LibrariesPath }}
-          key: ${{ runner.OS }}-x64-libs-${{ env.CACHE_KEY }}
-          restore-keys: ${{ runner.OS }}-x64-libs-
+          key: ${{ runner.OS }}-x64-libs-${{ matrix.cfg }}-${{ env.CACHE_KEY }}
+          restore-keys: ${{ runner.OS }}-x64-libs-${{ matrix.cfg == 'Release' && format('{0}-', matrix.cfg) || '' }}-
 
       - name: Libraries.
         run: |
           set CARGO_INCREMENTAL=0
           set CARGO_BUILD_JOBS=2
-          %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat skip-release silent
+          %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat ${{ matrix.cfg == 'Release' && '' || 'skip-release' }} silent
 
       - name: Free up some disk space (shrink for caching).
         shell: bash
@@ -164,6 +169,7 @@ jobs:
         generator: [""]
         mp: [1]
         upd: [keep, noauto]
+        cfg: [Debug, Release]
 
     env:
       UPLOAD_ARTIFACT: "true"
@@ -193,7 +199,7 @@ jobs:
           mkdir %userprofile%\TBuild\Libraries
           mklink /d %GITHUB_WORKSPACE%\TBuild %userprofile%\TBuild
           echo TBUILD=%GITHUB_WORKSPACE%\TBuild>>%GITHUB_ENV%
-          echo LibrariesPath=%GITHUB_WORKSPACE%\TBuild\Libraries${{ matrix.arch == 'x64' && '\win64' || '' }}>>%GITHUB_ENV%
+          echo LibrariesPath=%GITHUB_WORKSPACE%\TBuild\Libraries\win64${{ matrix.cfg == 'Release' && '-rel' || '' }}>>%GITHUB_ENV%
 
       - name: Get repository name.
         shell: bash
@@ -263,14 +269,14 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ env.LibrariesPath }}
-          key: ${{ runner.OS }}-${{ matrix.arch }}-libs-${{ env.CACHE_KEY }}
-          restore-keys: ${{ runner.OS }}-${{ matrix.arch }}-libs-
+          key: ${{ runner.OS }}-x64-libs-${{ matrix.cfg }}-${{ env.CACHE_KEY }}
+          restore-keys: ${{ runner.OS }}-x64-libs-${{ matrix.cfg == 'Release' && format('{0}-', matrix.cfg) || '' }}-
 
       - name: Libraries.
         run: |
           set CARGO_INCREMENTAL=0
           set CARGO_BUILD_JOBS=2
-          %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat skip-release silent
+          %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat ${{ matrix.cfg == 'Release' && '' || 'skip-release' }} silent
 
       - name: Read configuration matrix.
         shell: bash
@@ -311,7 +317,7 @@ jobs:
           API="-D TDESKTOP_API_ID=611335 -D TDESKTOP_API_HASH=d524b414d21f4d37f08684c1df41ac9c"
           echo "TDESKTOP_BUILD_API=$API" >> $GITHUB_ENV
 
-          echo "ARTIFACT_NAME=${ARTIFACT_NAME} MP${{ matrix.mp }}" >> $GITHUB_ENV
+          echo "ARTIFACT_NAME=${ARTIFACT_NAME} ${{ matrix.cfg }} MP${{ matrix.mp }}" >> $GITHUB_ENV
 
           case "${{ matrix.upd }}" in
             noauto)
@@ -348,13 +354,13 @@ jobs:
           %TDESKTOP_BUILD_GENERATOR% ^
           %TDESKTOP_BUILD_ARCH% ^
           %TDESKTOP_BUILD_API% ^
-          -D CMAKE_CONFIGURATION_TYPES=Debug ^
+          -D "CMAKE_CONFIGURATION_TYPES=Debug;Release" ^
           -D CMAKE_COMPILE_WARNING_AS_ERROR=ON ^
           -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= ^
           %TDESKTOP_BUILD_UPD% ^
           %TDESKTOP_BUILD_DEFINE%
 
-          cmake --build ..\out --config Debug --parallel ${{ matrix.mp }} -- /p:CL_MPCount=${{ matrix.mp }}
+          cmake --build ..\out --config ${{ matrix.cfg }} --parallel ${{ matrix.mp }} -- /p:CL_MPCount=${{ matrix.mp }}
 
       - name: Save build directory (incremental resume).
         if: always() && env.ONLY_CACHE == 'false'
@@ -366,7 +372,7 @@ jobs:
       - name: Move artifact.
         if: (env.UPLOAD_ARTIFACT == 'true') || (github.ref == 'refs/heads/nightly')
         run: |
-          set OUT=%TBUILD%\%REPO_NAME%\out\Debug
+          set OUT=%TBUILD%\%REPO_NAME%\out\${{ matrix.cfg }}
           mkdir artifact
           move %OUT%\Telegram.exe artifact/
           move %OUT%\Updater.exe artifact/

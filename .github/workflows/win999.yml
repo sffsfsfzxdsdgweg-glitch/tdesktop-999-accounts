@@ -142,7 +142,18 @@ jobs:
         run: |
           set CARGO_INCREMENTAL=0
           set CARGO_BUILD_JOBS=2
-          %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat ${{ matrix.cfg == 'Release' && '' || 'skip-release' }} silent
+          set PREPARE_ARGS=${{ matrix.cfg == 'Release' && '' || 'skip-release' }} silent
+          call %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat %PREPARE_ARGS%
+          if errorlevel 1 (
+            echo First prepare attempt failed - resuming ^(completed stages are cached^).
+            timeout /t 15 /nobreak >nul
+            call %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat %PREPARE_ARGS%
+          )
+          if errorlevel 1 (
+            echo Second attempt failed - one more try.
+            timeout /t 30 /nobreak >nul
+            call %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat %PREPARE_ARGS%
+          )
 
       - name: Free up some disk space (shrink for caching).
         shell: bash
@@ -275,7 +286,18 @@ jobs:
         run: |
           set CARGO_INCREMENTAL=0
           set CARGO_BUILD_JOBS=2
-          %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat ${{ matrix.cfg == 'Release' && '' || 'skip-release' }} silent
+          set PREPARE_ARGS=${{ matrix.cfg == 'Release' && '' || 'skip-release' }} silent
+          call %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat %PREPARE_ARGS%
+          if errorlevel 1 (
+            echo First prepare attempt failed - resuming ^(completed stages are cached^).
+            timeout /t 15 /nobreak >nul
+            call %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat %PREPARE_ARGS%
+          )
+          if errorlevel 1 (
+            echo Second attempt failed - one more try.
+            timeout /t 30 /nobreak >nul
+            call %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat %PREPARE_ARGS%
+          )
 
       - name: Read configuration matrix.
         shell: bash

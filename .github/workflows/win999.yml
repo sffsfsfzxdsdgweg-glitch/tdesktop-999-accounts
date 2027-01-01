@@ -82,7 +82,7 @@ jobs:
         run: |
           CREDFILE="$RUNNER_TEMP/git-extraheader.ini"
           B64=$(printf 'x-access-token:%s' "$RUNNER_TOKEN" | base64 -w0)
-          git config --file "$CREDFILE" http.https://github.com/.extraheader "AUTHORIZATION: basic $B64"
+          git config --file "$CREDFILE" "http.https://github.com/${GITHUB_REPOSITORY}.extraheader" "AUTHORIZATION: basic $B64"
           unset B64
           echo "GIT_CONFIG_GLOBAL=$CREDFILE" >> $GITHUB_ENV
 
@@ -239,6 +239,6 @@ jobs:
         shell: bash
         run: |
           if [ -n "$GIT_CONFIG_GLOBAL" ] && [ -f "$GIT_CONFIG_GLOBAL" ]; then
-            git config --file "$GIT_CONFIG_GLOBAL" --unset-all http.https://github.com/.extraheader || true
+            git config --file "$GIT_CONFIG_GLOBAL" --unset-all "http.https://github.com/${GITHUB_REPOSITORY}.extraheader" || true
             rm -f "$GIT_CONFIG_GLOBAL"
           fi

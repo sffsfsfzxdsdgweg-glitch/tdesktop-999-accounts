@@ -75,6 +75,17 @@ jobs:
         shell: bash
         run: echo "REPO_NAME=${GITHUB_REPOSITORY##*/}" >> $GITHUB_ENV
 
+      - name: Git credentials for symlinked checkout (private repo).
+        shell: bash
+        env:
+          RUNNER_TOKEN: ${{ github.token }}
+        run: |
+          CREDFILE="$RUNNER_TEMP/git-extraheader.ini"
+          B64=$(printf 'x-access-token:%s' "$RUNNER_TOKEN" | base64 -w0)
+          git config --file "$CREDFILE" http.https://github.com/.extraheader "AUTHORIZATION: basic $B64"
+          unset B64
+          echo "GIT_CONFIG_GLOBAL=$CREDFILE" >> $GITHUB_ENV
+
       - name: Clone.
         uses: actions/checkout@v7
         with:
